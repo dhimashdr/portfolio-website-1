@@ -1,3 +1,4 @@
+import { urlFor } from '@/sanity/lib/image';
 import { PortableTextComponents } from '@portabletext/react';
 
 export const myPortableTextComponents: PortableTextComponents = {
@@ -58,18 +59,29 @@ export const myPortableTextComponents: PortableTextComponents = {
 
   // --- KONFIGURASI CUSTOM TYPES (Image, dll) ---
   types: {
-    image: ({ value }) => (
-      <div className="my-6">
-        <img 
-          src={value?.imageUrl} 
-          alt={value?.alt || 'Image'} 
-          className="w-full max-w-2xl rounded-lg shadow-sm"
-        />
-        {/* Render caption jika ada */}
-        {value?.caption && (
-          <p className="text-sm text-center text-gray-500 mt-2">{value.caption}</p>
-        )}
-      </div>
-    ),
+    image: ({ value }) => {
+      const src =
+        value?.imageUrl ||
+        (value?.asset ? urlFor(value).width(1000).format('webp').quality(80).url() : null);
+
+      if (!src) return null;
+
+      return (
+        <figure className="my-6">
+          <img
+            src={src}
+            alt={value?.alt || value?.caption || 'Ilustrasi artikel'}
+            loading="eager"
+            decoding="async"
+            className="w-full max-w-2xl rounded-lg shadow-sm"
+          />
+          {value?.caption && (
+            <figcaption className="text-sm text-center text-gray-500 mt-2">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
+      );
+    },
   },
 };

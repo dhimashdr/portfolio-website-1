@@ -60,18 +60,27 @@ export const myPortableTextComponents: PortableTextComponents = {
 
   // --- KONFIGURASI CUSTOM TYPES (Image, dll) ---
   types: {
-    image: ({ value }) => (
-      <div className="my-6">
-        <img 
-          src={value.asset ? urlFor(value).width(600).format('webp').quality(80).url() : '/images/no-image.png'} 
-          alt={value?.alt || 'Image'} 
-          className="w-full md:w-1/2 rounded-lg shadow-sm"
-        />
-        {/* Render caption jika ada */}
-        {value?.caption && (
-          <p className="text-sm text-center text-gray-500 mt-2">{value.caption}</p>
-        )}
-      </div>
-    ),
+    image: ({ value }) => {
+      if (!value?.asset) return null
+
+      const src = urlFor(value).width(1000).format('webp').quality(80).url()
+
+      return (
+        <figure className="my-6">
+          <img
+            src={src}
+            alt={value?.alt || value?.caption || 'Ilustrasi artikel kerajinan tembaga'}
+            loading="eager"
+            decoding="async"
+            className="w-full md:w-2/3 rounded-lg shadow-sm"
+          />
+          {value?.caption && (
+            <figcaption className="text-sm text-center text-gray-500 mt-2">
+              {value.caption}
+            </figcaption>
+          )}
+        </figure>
+      )
+    },
   },
 };

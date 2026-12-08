@@ -8,14 +8,9 @@ async function getFilteredData(start : number, itemsPerPage : number){
     return data as Array<PostItem>
 }
 
-export async function FilteredPosts({start, itemsPerPage} : {start : number, itemsPerPage : number, filter: string}){
-    const data = await getFilteredData(start, itemsPerPage)
-
-    return (
-        data.map((e, i) => {
-            return (
-                <PostCards data={e} key={i}/>
-            )
-        })
-    )
+export async function FilteredPosts({ start, itemsPerPage }: { start: number; itemsPerPage: number; filter: string }) {
+  const data = await getFilteredData(start, itemsPerPage)
+  return data.map((e, i) => (
+    <PostCards data={e} key={e.slug?.current || i} priority={i < 4} />
+  ))
 }

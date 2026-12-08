@@ -47,28 +47,52 @@ export async function AllProducts(){
     )
 }
 
-export async function FilteredProducts({start, itemsPerPage, filter} : {start : number, itemsPerPage : number, filter: string}){
-    const data = await getFilteredData(start, itemsPerPage, filter)
+export async function FilteredProducts({
+  start,
+  itemsPerPage,
+  filter,
+}: {
+  start: number
+  itemsPerPage: number
+  filter: string
+}) {
+  const data = await getFilteredData(start, itemsPerPage, filter)
 
-    return (
-        data.map((e, i) => {
-            return (
-                <ProductsCards data={e} key={i}/>
-            )
-        })
-    )
+  return data.map((e, i) => (
+    <ProductsCards data={e} key={e.slug?.current || i} priority={i < 4} />
+  ))
 }
 
-export async function SixProducts(){
-    const data = await getSixData()
-    return (
-        data.map((e, i) => {
-            return (
-                <ProductsCards data={e} key={i}/>
-            )
-        })
-    )
+export async function SixProducts() {
+  const data = await getSixData()
+
+  return data.map((e, i) => (
+    <ProductsCards data={e} key={e.slug?.current || i} priority={i < 4} />
+  ))
 }
+
+// export async function FilteredProducts({start, itemsPerPage, filter} : {start : number, itemsPerPage : number, filter: string}){
+//     const data = await getFilteredData(start, itemsPerPage, filter)
+
+//     return (
+//         data.map((e, i) => {
+//             return (
+//                 <ProductsCards data={e} key={i}/>
+//             )
+//         })
+//     )
+// }
+
+// export async function SixProducts(){
+//     const data = await getSixData()
+//     return (
+//         data.map((e, i) => {
+//             return (
+//                 <ProductsCards data={e} key={i}/>
+//             )
+//         })
+//     )
+// }
 
 export function AllProductsSkeleton(){
     return(

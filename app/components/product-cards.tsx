@@ -13,45 +13,86 @@ export interface ProductItem {
   tags?: Array<string>;
 }
 
-export function ProductsCards({ data }: { data: ProductItem }) {
+export function ProductsCards({
+  data,
+  priority = false,
+}: {
+  data: ProductItem
+  priority?: boolean
+}) {
   const handleClick = () => {
     sendGTMProductClick({
       id: data.slug.current,
-      name: data.title
-    });
-  };
+      name: data.title,
+    })
+  }
 
   return (
-    <Link 
+    <Link
       href={`/produk/${data.slug.current}`}
-      onClick={handleClick} 
+      onClick={handleClick}
       className="flex flex-col items-center bg-white shadow-md shadow-black/20 rounded-md font-sans-1 group hover:scale-105 duration-300 transition-all gap-2 lg:gap-4"
     >
-      {/* Perbaikan pada aspect ratio */}
       <div className="w-full aspect-5/4 relative rounded-t-md overflow-hidden">
         <Image
           src={urlFor(data.cover).width(600).format('webp').quality(60).url()}
           alt={data.title}
           fill
-          // Perbaikan ukuran: Full width di mobile, 50% di tablet, 33% di desktop
-          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          // Hapus loading="eager" agar default menjadi lazy loading
+          sizes="(max-width: 768px) 50vw, 25vw"
+          priority={priority}
           className="object-cover"
-          unoptimized // Tambahkan ini agar tidak memakai /_next/image
+          unoptimized
         />
       </div>
-      <h1 className="font-bold text-xs md:text-sm lg:text-lg text-center my-auto px-2">{data.title}</h1>
-        <div
-          className="border border-red-700 text-red-700 rounded-full w-fit px-4 py-0.5 lg:px-6 lg:py-1 group-hover:bg-red-700 group-hover:text-white transition-colors font-medium text-[0.5rem] lg:text-sm duration-300 mb-4 mt-auto"
-        >
-          lihat selengkapnya
-        </div>
-      {/* <div className="flex flex-col gap-2 px-2 py-4 items-center justify-center">
-        
-      </div> */}
+      <h1 className="font-bold text-xs md:text-sm lg:text-lg text-center my-auto px-2">
+        {data.title}
+      </h1>
+      <div className="border border-red-700 text-red-700 rounded-full w-fit px-4 py-0.5 lg:px-6 lg:py-1 group-hover:bg-red-700 group-hover:text-white transition-colors font-medium text-[0.5rem] lg:text-sm duration-300 mb-4 mt-auto">
+        lihat selengkapnya
+      </div>
     </Link>
-  );
+  )
 }
+
+// export function ProductsCards({ data }: { data: ProductItem }) {
+//   const handleClick = () => {
+//     sendGTMProductClick({
+//       id: data.slug.current,
+//       name: data.title
+//     });
+//   };
+
+//   return (
+//     <Link 
+//       href={`/produk/${data.slug.current}`}
+//       onClick={handleClick} 
+//       className="flex flex-col items-center bg-white shadow-md shadow-black/20 rounded-md font-sans-1 group hover:scale-105 duration-300 transition-all gap-2 lg:gap-4"
+//     >
+//       {/* Perbaikan pada aspect ratio */}
+//       <div className="w-full aspect-5/4 relative rounded-t-md overflow-hidden">
+//         <Image
+//           src={urlFor(data.cover).width(600).format('webp').quality(60).url()}
+//           alt={data.title}
+//           fill
+//           // Perbaikan ukuran: Full width di mobile, 50% di tablet, 33% di desktop
+//           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+//           // Hapus loading="eager" agar default menjadi lazy loading
+//           className="object-cover"
+//           unoptimized // Tambahkan ini agar tidak memakai /_next/image
+//         />
+//       </div>
+//       <h1 className="font-bold text-xs md:text-sm lg:text-lg text-center my-auto px-2">{data.title}</h1>
+//         <div
+//           className="border border-red-700 text-red-700 rounded-full w-fit px-4 py-0.5 lg:px-6 lg:py-1 group-hover:bg-red-700 group-hover:text-white transition-colors font-medium text-[0.5rem] lg:text-sm duration-300 mb-4 mt-auto"
+//         >
+//           lihat selengkapnya
+//         </div>
+//       {/* <div className="flex flex-col gap-2 px-2 py-4 items-center justify-center">
+        
+//       </div> */}
+//     </Link>
+//   );
+// }
 
 export function ProductsCards2({ data }: { data: ProductItem }) {
   const handleClick = () => {

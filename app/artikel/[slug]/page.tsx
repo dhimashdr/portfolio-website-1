@@ -4,11 +4,17 @@ import { Metadata, ResolvingMetadata } from "next"
 import { urlFor } from "@/sanity/lib/image"
 import { cache } from "react"
 
-const getPostDetail = cache(async (slug : string) => {
-    const query = `*[_type == "posts" && slug.current == "${slug}"][0]{title, cover, content, _updatedAt}`
-    const data = await client.fetch(query, {}, {next: {tags: ['artikel']}})
-    
-    return data as PostDetail
+const getPostDetail = cache(async (slug: string) => {
+  const query = `*[_type == "posts" && slug.current == $slug][0]{
+    title,
+    cover,
+    "content": coalesce(content, []),
+    _createdAt,
+    _updatedAt
+  }`
+  const data = await client.fetch(query, { slug }, { next: { tags: ['artikel'] } })
+
+  return data as PostDetail | null
 })
 
 function extractTextFromBlocks(blocks: any): string {
@@ -94,21 +100,46 @@ export default async function DetailPost({ params }: Props){
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://coppercraftie.com';
 
-    // PERBAIKAN 2: Setup JSON-LD untuk Skema Artikel (BlogPosting)
+    const inlineImages = (data.content || [])
+    .filter((block: any) => block?._type === 'image' && block?.asset)
+    .map((img: any) => urlFor(img).width(1000).format('webp').quality(80).url())
+
+    const coverImage = data.cover
+    ? urlFor(data.cover).width(1200).format('webp').quality(80).url()
+    : `${baseUrl}/images/section-background.jpg`
+
     const jsonLd = {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: data.title,
-        image: data.cover ? urlFor(data.cover).url() : `${baseUrl}/images/section-background.jpg`,
-        datePublished: data._updatedAt, // Memberitahu Google kapan ini dirilis
-        dateModified: data._updatedAt,
-        author: [{
-            '@type': 'Organization',
-            name: 'Copper Craftie',
-            url: baseUrl
-        }],
-        description: extractTextFromBlocks(data.content)
-    };
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: data.title,
+    image: Array.from(new Set([coverImage, ...inlineImages])),
+    datePublished: data._createdAt || data._updatedAt,
+    dateModified: data._updatedAt,
+    author: [
+        {
+        '@type': 'Organization',
+        name: 'Copper Craftie',
+        url: baseUrl,
+        },
+    ],
+    description: extractTextFromBlocks(data.content),
+    }
+
+    // // PERBAIKAN 2: Setup JSON-LD untuk Skema Artikel (BlogPosting)
+    // const jsonLd = {
+    //     '@context': 'https://schema.org',
+    //     '@type': 'BlogPosting',
+    //     headline: data.title,
+    //     image: data.cover ? urlFor(data.cover).url() : `${baseUrl}/images/section-background.jpg`,
+    //     datePublished: data._updatedAt, // Memberitahu Google kapan ini dirilis
+    //     dateModified: data._updatedAt,
+    //     author: [{
+    //         '@type': 'Organization',
+    //         name: 'Copper Craftie',
+    //         url: baseUrl
+    //     }],
+    //     description: extractTextFromBlocks(data.content)
+    // };
 
     return (
         <div className="">

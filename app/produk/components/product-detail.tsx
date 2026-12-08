@@ -16,6 +16,15 @@ interface ProductDetail{
     slug: any
 }
 
+const getProductImageUrl = (source: any) =>
+  urlFor(source)
+    .width(800)
+    .height(800)
+    .fit('crop')
+    .format('webp')
+    .quality(80)
+    .url()
+
 export default function ProductDetailInfo({data} : {data : ProductDetail}){
     const images = [data.cover, ...data.productImages]
     const [index, setIndex] = useState(0)
@@ -25,13 +34,7 @@ export default function ProductDetailInfo({data} : {data : ProductDetail}){
     <div className="flex flex-col flex-1/3 gap-2">
         <div className="relative w-full aspect-square">
             <Image 
-            src={urlFor(images[index])
-                .width(600)
-                .height(600)
-                .fit('crop') 
-                .format('webp')
-                .quality(80)
-                .url()} 
+            src={getProductImageUrl(images[index])} 
             fill 
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" 
             className="object-cover" 
@@ -43,7 +46,7 @@ export default function ProductDetailInfo({data} : {data : ProductDetail}){
             {images.map((e, i) => {
                 return <div onClick={() => setIndex(i)} className="relative w-full aspect-square cursor-pointer p-2" key={i}>
                     {index == i && <div className="w-full h-full absolute bg-white/50 z-10 left-0 top-0  border-4 border-red-400"></div>}
-                    <Image src={urlFor(e).width(100).height(100).fit('crop').format('webp').quality(60).url()} alt={`${data.title}-${i}`} fill sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" className="object-cover"></Image>
+                    <Image src={getProductImageUrl(e)} alt={`${data.title} - foto ${i + 1}`} fill sizes="120px" priority className="object-cover"></Image>
                 </div>
             })}
         </div>
