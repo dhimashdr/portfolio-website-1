@@ -59,7 +59,7 @@ const activeCategories = filterParams.get('category')?.split(',') || []
             </div>
         </button>
         <m.div id="Categories" className="hidden absolute z-55 w-full" layout>
-            <form className="bg-slate-100 border border-black grid-cols-2 p-2 grid gap-1">
+            <form className="bg-slate-100 border border-black grid-cols-2 p-2 grid gap-2 md:gap-1 h-48 md:h-64 overflow-y-scroll">
         {categoryArray.map((g, i) => {
             const val = g.toLowerCase()
             return <label key={i} className="flex items-center gap-1"><input type="checkbox" name="category" id="category" value={val} defaultChecked={activeCategories.includes(val)}/> {g} </label>
